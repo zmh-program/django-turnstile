@@ -1,6 +1,5 @@
 import inspect
 import json
-from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import build_opener, Request, ProxyHandler
 
@@ -58,11 +57,10 @@ class TurnstileField(forms.Field):
         }).encode()
         request = Request(VERIFY_URL, post_data)
         try:
-            response = opener.open(request, timeout=TIMEOUT)
-        except HTTPError:
+            with opener.open(request, timeout=TIMEOUT) as response:
+                response_data = json.loads(response.read().decode("utf-8"))
+        except (OSError, ValueError):
             raise forms.ValidationError(self.error_messages['error_turnstile'], code='error_turnstile')
-
-        response_data = json.loads(response.read().decode("utf-8"))
 
         if not response_data.get('success'):
             raise forms.ValidationError(self.error_messages['invalid_turnstile'], code='invalid_turnstile')

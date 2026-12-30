@@ -1,6 +1,6 @@
 from urllib.parse import urlencode
 from django import forms
-from django.forms import RenderableMixin
+from django.forms.utils import RenderableMixin
 from turnstile.settings import JS_API_URL, SITEKEY, ENABLE
 
 
